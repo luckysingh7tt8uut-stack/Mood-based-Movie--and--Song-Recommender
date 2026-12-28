@@ -1,0 +1,204 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta http-equiv="Cache-Control" content="no-store, no-cache, must-revalidate" />
+  <meta http-equiv="Pragma" content="no-cache" />
+  <title>VibePick — Mood-based Movie & Song Recommender</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Space+Grotesk:wght@600;700&display=swap"
+    rel="stylesheet"
+  />
+  <link rel="stylesheet" href="styles.css?v=20" />
+</head>
+<body data-mood="all">
+  <!-- Ambient Background Glow -->
+  <div class="bg-glow bg-glow-1" aria-hidden="true"></div>
+  <div class="bg-glow bg-glow-2" aria-hidden="true"></div>
+
+  <div class="app-shell">
+    <!-- Header -->
+    <header class="header">
+      <a href="#" class="brand" id="brandHome" aria-label="VibePick Home">
+        <span class="brand-icon" aria-hidden="true">🎧</span>
+        <span class="brand-text">Vibe<span class="accent-text">Pick</span></span>
+      </a>
+
+      <div class="header-actions">
+        <span class="mood-pill-indicator" id="activeMoodLabel">🎧 Pick a Mood</span>
+        <button class="btn btn-ghost" id="openSavedBtn" type="button" aria-label="Open saved favorites">
+          <span>♥ Saved</span>
+          <span class="badge" id="savedCount">0</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- Hero & Mood Selector -->
+    <main>
+      <section class="hero">
+        <p class="eyebrow">Mood-based Movie & Song Recommender</p>
+        <h1 class="hero-title">
+          Aaj kaisa <span class="accent-gradient">mood</span> hai?
+        </h1>
+        <p class="hero-subtitle">
+          Pick your vibe and get hand-picked movies & songs that match your energy right now.
+        </p>
+
+        <div class="mood-grid" id="moodGrid" role="group" aria-label="Select your mood">
+          <!-- Populated by JS -->
+        </div>
+
+        <div class="hero-cta">
+          <button class="btn btn-primary" id="surpriseBtn" type="button">
+            ✨ Surprise Me
+          </button>
+          <button class="btn btn-secondary" id="shuffleBtn" type="button">
+            🔀 Shuffle Picks
+          </button>
+        </div>
+      </section>
+
+      <!-- Spotlight Pick (shown when Surprise Me is clicked) -->
+      <section class="spotlight hidden" id="spotlightSection" aria-live="polite">
+        <!-- Populated by JS -->
+      </section>
+
+      <!-- Start Prompt (shown before user picks a mood) -->
+      <section class="start-prompt" id="startPrompt" aria-live="polite">
+        <div class="start-emoji">🎬</div>
+        <h2>Pehle apna mood select karo</h2>
+        <p>
+          Upar se koi bhi mood chuno ya search karo — phir aapko Hollywood, Bollywood,
+          South Indian aur new movies &amp; songs ke covers ke saath picks dikhenge.
+        </p>
+        <div class="start-actions">
+          <button class="btn btn-primary" id="startAllBtn" type="button">🌟 Show All Picks</button>
+          <button class="btn btn-secondary" id="startHollywoodBtn" type="button">🎥 Hollywood Movies</button>
+          <button class="btn btn-secondary" id="startHollywoodHindiBtn" type="button">🇮🇳 Hollywood in Hindi</button>
+          <button class="btn btn-secondary" id="startAnimeBtn" type="button">🎌 Anime</button>
+          <button class="btn btn-secondary" id="startKdramaBtn" type="button">🫰 K-Dramas</button>
+          <button class="btn btn-secondary" id="startNewBtn" type="button">🆕 New Releases (2024+)</button>
+        </div>
+      </section>
+
+      <!-- Controls Bar -->
+      <section class="controls hidden" id="controlsBar" aria-label="Filter recommendations">
+        <div class="tabs" role="tablist" aria-label="Content type">
+          <button class="tab active" data-type="all" role="tab" aria-selected="true" type="button">All</button>
+          <button class="tab" data-type="movie" role="tab" aria-selected="false" type="button">🎬 Movies</button>
+          <button class="tab" data-type="song" role="tab" aria-selected="false" type="button">🎵 Songs</button>
+          <button class="tab" data-type="anime" role="tab" aria-selected="false" type="button">🎌 Anime</button>
+          <button class="tab" data-type="kdrama" role="tab" aria-selected="false" type="button">🫰 K-Dramas</button>
+        </div>
+
+        <div class="filter-right">
+          <select id="languageFilter" class="select-input" aria-label="Filter by language or industry">
+            <option value="all">All Languages</option>
+            <option value="English">Hollywood (English)</option>
+            <option value="HollywoodHindi">Hollywood (Hindi Dubbed)</option>
+            <option value="Hindi">Bollywood (Hindi)</option>
+            <option value="South">South Indian</option>
+            <option value="Punjabi">Punjabi / Indie</option>
+            <option value="Global">Korean / Global</option>
+          </select>
+
+          <select id="sortFilter" class="select-input" aria-label="Sort or filter by release">
+            <option value="featured">Featured Order</option>
+            <option value="newest">Newest First</option>
+            <option value="new_only">New Releases (2024+)</option>
+            <option value="rating">Top Rated</option>
+          </select>
+
+          <div class="search-wrap">
+            <span class="search-icon" aria-hidden="true">🔍</span>
+            <input
+              type="search"
+              id="searchInput"
+              class="search-input"
+              placeholder="Search title, artist, genre..."
+              aria-label="Search recommendations"
+              autocomplete="off"
+              autocapitalize="off"
+              spellcheck="false"
+            />
+          </div>
+        </div>
+      </section>
+
+      <!-- Results Summary -->
+      <div class="results-meta hidden" id="resultsMeta">
+        <p id="resultsCount">Showing recommendations</p>
+        <div class="results-meta-actions">
+          <button class="btn btn-secondary btn-sm" id="refreshTopBtn" type="button" title="Show fresh movies & anime">
+            🔄 Refresh Picks
+          </button>
+          <button class="link-btn hidden" id="resetFiltersBtn" type="button">Reset filters</button>
+        </div>
+      </div>
+
+      <!-- Cards Grid -->
+      <section class="cards-grid hidden" id="cardsGrid" aria-live="polite">
+        <!-- Populated by JS -->
+      </section>
+
+      <!-- Live OMDb / AniList Load More -->
+      <div class="load-more-wrap hidden" id="loadMoreWrap">
+        <p class="load-more-meta" id="loadMoreMeta">Want more? Load live movies &amp; anime</p>
+        <div style="display:flex; gap:10px; flex-wrap:wrap; justify-content:center;">
+          <button class="btn btn-secondary" id="refreshBottomBtn" type="button">
+            🔄 Refresh Picks
+          </button>
+          <button class="btn btn-primary hidden" id="loadMoreMoviesBtn" type="button">
+            🎬 Load More Movies (OMDb)
+          </button>
+          <button class="btn btn-primary hidden" id="loadMoreSongsBtn" type="button">
+            🎵 Load More Songs (iTunes)
+          </button>
+          <button class="btn btn-primary hidden" id="loadMoreAnimeBtn" type="button">
+            🎌 Load More Anime (AniList)
+          </button>
+          <button class="btn btn-ghost hidden" id="omdbKeyBtn" type="button">
+            🔑 OMDb Key
+          </button>
+        </div>
+      </div>
+
+      <!-- Empty State -->
+      <div class="empty-state hidden" id="emptyState">
+        <div class="empty-emoji">🤔</div>
+        <h3>No matches found</h3>
+        <p>Try clearing your search or picking another language filter.</p>
+        <button class="btn btn-secondary" id="emptyResetBtn" type="button">Show all picks</button>
+      </div>
+    </main>
+
+    <!-- Footer -->
+    <footer class="footer">
+      <p>Made with good vibes • Favorites are saved locally in your browser</p>
+    </footer>
+  </div>
+
+  <!-- Saved Favorites Drawer -->
+  <div class="drawer-backdrop hidden" id="drawerBackdrop"></div>
+  <aside class="drawer hidden" id="savedDrawer" aria-label="Saved favorites" role="dialog" aria-modal="true">
+    <div class="drawer-header">
+      <h2>♥ Your Saved Vibe List</h2>
+      <button class="icon-btn" id="closeSavedBtn" type="button" aria-label="Close drawer">✕</button>
+    </div>
+    <div class="drawer-body" id="savedList">
+      <!-- Populated by JS -->
+    </div>
+    <div class="drawer-footer">
+      <button class="btn btn-ghost danger" id="clearSavedBtn" type="button">Clear all saved</button>
+    </div>
+  </aside>
+
+  <!-- Toast -->
+  <div class="toast hidden" id="toast" role="status" aria-live="polite"></div>
+
+  <script src="app.js?v=20"></script>
+</body>
+</html>
